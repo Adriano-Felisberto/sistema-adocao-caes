@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dados cadastrados para o abrigo <%= shelter.nome %>.">
+    <title><%= shelter.nome %> | Adote um Amigo</title>
+    <%- include('partials/styles') %>
+</head>
+<body>
+    <%- include('partials/header', { active: 'shelters' }) %>
+    <main>
+        <section class="shelter-detail-hero">
+            <div class="container">
+                <a class="back-link back-link-light" href="/shelters">← Todos os abrigos</a>
+                <div class="shelter-detail-heading"><span class="shelter-detail-emblem" aria-hidden="true">♡</span><div><span class="eyebrow">Abrigo cadastrado</span><h1><%= shelter.nome %></h1><p>⌖ <%= shelter.endereco %></p></div></div>
+            </div>
+        </section>
+        <section class="container shelter-detail-content">
+            <div class="shelter-about"><span class="eyebrow">Dados cadastrados</span><h2><%= shelter.nome %></h2><p>Endereço: <%= shelter.endereco %></p><div class="shelter-contact-info"><h3>Contato</h3><% const shelterPhone = typeof shelter.telefone === 'string' ? shelter.telefone.replace(/[^\d+]/g, '') : ''; %><% const shelterPhoneDigits = shelterPhone.replace(/\D/g, ''); %><% if (shelterPhoneDigits.length >= 8 && shelterPhoneDigits.length <= 15) { %><p><a href="tel:<%= shelterPhone %>"><%= shelter.telefone %></a></p><% if (shelterWhatsApp) { %><a class="btn btn-outline-primary" href="https://wa.me/<%= shelterWhatsApp %>" target="_blank" rel="noopener noreferrer">Abrir WhatsApp para ligar</a><% } %><% } else { %><p>Telefone não cadastrado.</p><% } %></div></div>
+            <div class="shelter-dogs"><div class="catalog-heading"><div><span class="eyebrow">Cães cadastrados neste abrigo</span><h2>Conheça os cães</h2></div></div>
+                <% if (dogs.length) { %><div class="dogs-grid">
+                    <% dogs.forEach((entry) => { const dog = entry.dog; const hasDetails = Boolean(dog._id); %>
+                        <article class="dog-card card h-100">
+                            <% if (hasDetails) { %>
+                                <a class="dog-photo <%= Array.isArray(dog.fotos) && dog.fotos.length ? 'dog-photo-with-images' : 'dog-photo-placeholder' %> card-img-top" href="/dogs/<%= dog._id %>" aria-label="Ver detalhes de <%= dog.nome %>">
+                            <% } else { %>
+                                <div class="dog-photo <%= Array.isArray(dog.fotos) && dog.fotos.length ? 'dog-photo-with-images' : 'dog-photo-placeholder' %> card-img-top">
+                            <% } %>
+                                <% if (Array.isArray(dog.fotos) && dog.fotos.length) { %>
+                                    <img src="<%= dog.fotos[0] %>" alt="Foto de <%= dog.nome %>" loading="lazy">
+                                    <% if (dog.fotos.length > 1) { %><span class="photo-count">+<%= dog.fotos.length - 1 %> fotos</span><% } %>
+                                <% } else { %><span>Foto não cadastrada</span><% } %>
+                                <span class="photo-badge"><%= dog.situacao %></span>
+                            <% if (hasDetails) { %></a><% } else { %></div><% } %>
+                            <div class="dog-card-content card-body">
+                                <div class="dog-title-row"><h3><%= dog.nome %></h3><span class="dog-age">Idade: <%= dog.idade %></span></div>
+                                <small class="text-muted d-block mb-2"><%= entry.source === 'integrated' ? 'Sincronizado entre MySQL e MongoDB' : entry.source === 'mysql-fallback' ? 'MySQL principal — MongoDB indisponível; usando fallback' : entry.source === 'mongo-fallback' ? 'MongoDB fallback — MySQL indisponível' : `Histórico somente em ${entry.source === 'mysql' ? 'MySQL' : 'MongoDB'}; sem pareamento` %></small>
+                                <div class="dog-tags"><span><%= dog.porte %></span><span><%= dog.sexo %></span></div>
+                                <% if (hasDetails) { %><a class="card-link" href="/dogs/<%= dog._id %>">Ver dados cadastrados <span aria-hidden="true">→</span></a><% } else if (Number.isSafeInteger(dog.id_cachorro)) { %><a class="card-link" href="/dogs/mysql/<%= dog.id_cachorro %>">Ver dados cadastrados <span aria-hidden="true">→</span></a><% } else { %><p class="text-muted mb-0">Registro histórico sem identificador consultável.</p><% } %>
+                            </div>
+                        </article>
+                    <% }) %>
+                </div><% } else { %><div class="empty-state"><h3>Nenhum cachorro vinculado a este abrigo</h3><p>Os cachorros precisam estar relacionados a este abrigo nos dois bancos para aparecer aqui.</p></div><% } %>
+            </div>
+        </section>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>

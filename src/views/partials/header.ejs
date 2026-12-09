@@ -1,0 +1,35 @@
+<header class="site-header navbar navbar-expand-lg">
+    <div class="container header-inner">
+        <a class="brand navbar-brand" href="/homePage" aria-label="Adote um Amigo — início">
+            <span class="brand-mark" aria-hidden="true">♡</span>
+            <span>adote um <strong>amigo</strong></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#primary-navigation" aria-expanded="false" aria-controls="primary-navigation" aria-label="Abrir menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="primary-navigation">
+            <nav class="site-nav navbar-nav ms-auto align-items-lg-center gap-lg-3" aria-label="Navegação principal">
+                <a href="/homePage" class="nav-link <%= active === 'home' ? 'is-active' : '' %>">Início</a>
+                <a href="/dogs" class="nav-link <%= active === 'dogs' ? 'is-active' : '' %>">Cachorros</a>
+                <a href="/shelters" class="nav-link <%= active === 'shelters' ? 'is-active' : '' %>">Abrigos</a>
+                <a href="/about" class="nav-link <%= active === 'about' ? 'is-active' : '' %>">Sobre</a>
+                <div class="nav-actions d-flex align-items-center gap-3">
+                    <% if (isAuthenticated) { %>
+                        <% if (isShelterAuthenticated) { %>
+                            <a class="nav-login" href="/shelter/dashboard">Painel do abrigo</a>
+                        <% } else { %>
+                            <a class="nav-login" href="/account">Minha conta</a>
+                        <% } %>
+                        <form action="/logout" method="post">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button class="btn btn-outline-primary btn-small" type="submit">Sair</button>
+                        </form>
+                    <% } else { %>
+                        <a class="nav-login" href="/login">Entrar</a>
+                        <a class="btn btn-primary btn-small" href="/register">Cadastro de adotante</a>
+                    <% } %>
+                </div>
+            </nav>
+        </div>
+    </div>
+</header>

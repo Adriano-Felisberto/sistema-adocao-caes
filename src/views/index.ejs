@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Entre na sua conta do Adote um Amigo.">
+    <title>Entrar | Adote um Amigo</title>
+    <%- include('partials/styles') %>
+</head>
+<body>
+    <%- include('partials/header', { active: '' }) %>
+    <main class="auth-page">
+        <div class="container auth-layout">
+            <div class="auth-visual auth-visual-login">
+                <span class="eyebrow">Que bom ter você por aqui</span>
+                <h1>Continue sua jornada de adoção.</h1>
+                <p>Adotantes e abrigos acessam seus painéis em um só lugar.</p>
+                <span class="auth-paw" aria-hidden="true">♡</span>
+            </div>
+            <section class="form-card auth-card">
+                <div class="form-card-heading"><span class="eyebrow">Acesso</span><h2>Entrar</h2><p>Escolha seu perfil e informe os dados cadastrados.</p></div>
+                <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+                <h3>Acesso de adotante</h3>
+                <form action="/login" method="post">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="role" value="adopter">
+                    <div class="form-group"><label for="nome">Nome <span>*</span></label><input class="form-control" type="text" id="nome" name="nome" value="<%= values.nome %>" maxlength="100" autocomplete="name" required></div>
+                    <div class="form-group"><label for="cpf">CPF <span>*</span></label><input class="form-control" type="text" id="cpf" name="cpf" value="<%= values.cpf %>" inputmode="numeric" maxlength="14" autocomplete="off" required></div>
+                    <button type="submit" class="btn btn-primary btn-block">Entrar como adotante <span aria-hidden="true">→</span></button>
+                </form>
+                <p class="form-footer">Ainda não tem perfil? <a href="/register">Criar cadastro de adotante</a></p>
+
+                <hr>
+                <h3 id="shelter-login">Acesso de abrigo</h3>
+                <form action="/login" method="post">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="role" value="shelter">
+                    <div class="form-group"><label for="shelterName">Nome do abrigo <span>*</span></label><input class="form-control" type="text" id="shelterName" name="shelterName" value="<%= values.shelterName %>" maxlength="100" required></div>
+                    <div class="form-group"><label for="shelterPhone">Telefone do abrigo <span>*</span></label><input class="form-control" type="tel" id="shelterPhone" name="shelterPhone" value="<%= values.shelterPhone %>" maxlength="25" autocomplete="tel" required></div>
+                    <button type="submit" class="btn btn-outline-primary btn-block">Entrar como abrigo <span aria-hidden="true">→</span></button>
+                </form>
+                <p class="form-privacy">Atenção: nome, CPF e telefone não são fatores secretos. Qualquer pessoa que conheça esses dados pode tentar acessar o perfil. Use este fluxo somente em ambiente controlado.</p>
+                <p class="form-footer">Quer cadastrar um abrigo? <a href="/shelter/register">Criar perfil de abrigo</a></p>
+            </section>
+        </div>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>

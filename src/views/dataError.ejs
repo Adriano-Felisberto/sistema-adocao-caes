@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dados indisponíveis | Adote um Amigo</title>
+    <%- include('partials/styles') %>
+</head>
+<body>
+    <%- include('partials/header', { active: '' }) %>
+    <main class="container not-found">
+        <span class="eyebrow">Não foi possível consultar os dados</span>
+        <h1>Os dados estão temporariamente indisponíveis.</h1>
+        <p>Verifique a conexão com o MongoDB e o MySQL e tente novamente mais tarde.</p>
+        <a class="btn btn-primary" href="/">Voltar ao início</a>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>

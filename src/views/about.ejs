@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Conheça o Adote um Amigo, uma plataforma que aproxima cães de famílias e incentiva a adoção responsável.">
+    <title>Sobre o projeto | Adote um Amigo</title>
+    <%- include('partials/styles') %>
+</head>
+<body>
+    <%- include('partials/header', { active: 'about' }) %>
+    <main>
+        <section class="about-hero">
+            <div class="container about-hero-inner">
+                <div><span class="eyebrow">Por um mundo com mais encontros felizes</span><h1>Todo cão merece um lugar para chamar de <em>lar.</em></h1><p>O Adote um Amigo nasceu para aproximar pessoas que querem adotar de abrigos que cuidam, protegem e acreditam em uma nova chance.</p><a class="btn btn-primary" href="/dogs">Encontre seu amigo <span aria-hidden="true">→</span></a></div>
+                <div class="about-hero-photo" aria-hidden="true"><span>♡</span></div>
+                <span class="about-scribble" aria-hidden="true">♡</span>
+            </div>
+        </section>
+        <section class="container section mission-section">
+            <div class="mission-title"><span class="eyebrow">Nossa missão</span><h2>Mais que encontrar um lar. <em>Encontrar o lar certo.</em></h2></div>
+            <div class="mission-copy"><p>Acreditamos que a adoção responsável transforma a vida dos animais e também de quem os recebe. Por isso, criamos um espaço acolhedor para que cada cão possa ser conhecido e cada pessoa encontre um companheiro que combine com sua vida.</p><p>Fazemos isso ao lado dos abrigos e protetores, valorizando o cuidado que oferecem e fortalecendo a conversa entre quem adota e quem acompanha cada história.</p></div>
+        </section>
+        <section class="values-section">
+            <div class="container">
+                <div class="section-heading centered"><span class="eyebrow">O que nos guia</span><h2>Pequenos passos, <em>grandes mudanças.</em></h2></div>
+                <div class="values-grid"><article><span aria-hidden="true">♡</span><h3>Bem-estar em primeiro lugar</h3><p>Cada decisão deve respeitar as necessidades, o tempo e a história do animal.</p></article><article><span aria-hidden="true">✳</span><h3>Parceria de verdade</h3><p>Abrigos e protetores conhecem cada cão e são essenciais nessa jornada.</p></article><article><span aria-hidden="true">⌂</span><h3>Compromisso para sempre</h3><p>Adoção é uma escolha consciente que acompanha toda a vida do novo amigo.</p></article></div>
+            </div>
+        </section>
+        <section class="container section responsible-section" id="responsavel">
+            <div class="responsible-text"><span class="eyebrow">Um compromisso de amor</span><h2>Adoção responsável é <em>cuidar em todas as fases.</em></h2><p>Antes de adotar, pense no tempo, espaço e recursos que você pode oferecer. Cães precisam de cuidados veterinários, alimentação adequada, segurança, carinho e companhia todos os dias.</p><p>Converse com o abrigo, conheça a personalidade do animal e tire suas dúvidas. A decisão certa é aquela que faz bem para toda a família — inclusive para quem tem quatro patas.</p><a class="text-link" href="/shelters">Conheça nossos abrigos parceiros <span aria-hidden="true">→</span></a></div>
+            <div class="responsible-checklist"><h3>Antes de abrir a porta, abra espaço no coração e na rotina.</h3><ul><li><span>✓</span> Todos em casa estão de acordo?</li><li><span>✓</span> Há tempo para passeios e cuidados?</li><li><span>✓</span> O lar é seguro e adequado?</li><li><span>✓</span> Você pode assumir esse compromisso por toda a vida?</li></ul></div>
+        </section>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>

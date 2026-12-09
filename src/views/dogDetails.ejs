@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dados cadastrados para <%= dog.nome %>.">
+    <title><%= dog.nome %> | Adote um Amigo</title>
+    <%- include('partials/styles') %>
+</head>
+<body>
+    <%- include('partials/header', { active: 'dogs' }) %>
+    <main class="container detail-section">
+        <a class="back-link" href="/dogs">← Voltar para os cachorros</a>
+        <% if (flash) { %><div class="alert alert-<%= flash.type === 'success' ? 'success' : 'error' %>" role="status"><%= flash.message %></div><% } %>
+        <div class="dog-detail-layout">
+            <% if (Array.isArray(dog.fotos) && dog.fotos.length) { %>
+                <div class="detail-photo-wrap dog-detail-gallery">
+                    <% dog.fotos.forEach((photo, index) => { %><img class="detail-photo" src="<%= photo %>" alt="Foto <%= index + 1 %> de <%= dog.nome %>" loading="lazy"><% }) %>
+                </div>
+            <% } else { %>
+                <div class="detail-photo-wrap detail-photo-placeholder">Foto não cadastrada</div>
+            <% } %>
+            <div class="detail-copy">
+                <span class="eyebrow">Situação: <%= dog.situacao %></span>
+                <h1><%= dog.nome %><span class="detail-heart" aria-hidden="true">♡</span></h1>
+                <div class="detail-traits">
+                    <div><span class="trait-icon" aria-hidden="true">◷</span><span><small>Idade cadastrada</small><strong><%= dog.idade %></strong></span></div>
+                    <div><span class="trait-icon" aria-hidden="true">↗</span><span><small>Porte</small><strong><%= dog.porte %></strong></span></div>
+                    <div><span class="trait-icon" aria-hidden="true">♡</span><span><small>Sexo</small><strong><%= dog.sexo %></strong></span></div>
+                </div>
+                <div class="detail-description"><h2>Dados cadastrados</h2><p>Raça: <%= dog.raca %> · Cor: <%= dog.cor %></p><p>Situação: <%= dog.situacao %></p></div>
+                <div class="shelter-contact-card">
+                    <div class="shelter-mini-icon" aria-hidden="true">⌂</div>
+                    <% if (shelter && shelter._id) { %>
+                        <div><span class="eyebrow">Abrigo responsável</span><h2><a href="/shelters/<%= shelter._id %>"><%= shelter.nome %></a></h2><p><%= shelter.endereco %></p></div>
+                    <% } else if (shelter) { %>
+                        <div><span class="eyebrow">Abrigo responsável</span><h2><%= shelter.nome %></h2><p><%= shelter.endereco %></p></div>
+                    <% } else { %>
+                        <div><span class="eyebrow">Abrigo responsável</span><p>Não há abrigo relacionado neste registro.</p></div>
+                    <% } %>
+                </div>
+                <% const shelterPhone = shelter && typeof shelter.telefone === 'string' ? shelter.telefone.replace(/[^\d+]/g, '') : ''; %>
+                <% const shelterPhoneDigits = shelterPhone.replace(/\D/g, ''); %>
+                <% if (shelterPhoneDigits.length >= 8 && shelterPhoneDigits.length <= 15) { %>
+                    <% if (shelterWhatsApp) { %>
+                        <a class="btn btn-primary btn-wide" href="https://wa.me/<%= shelterWhatsApp %>" target="_blank" rel="noopener noreferrer">Abrir WhatsApp para ligar <span aria-hidden="true">↗</span></a>
+                    <% } else { %>
+                        <a class="btn btn-primary btn-wide" href="tel:<%= shelterPhone %>">Ligar para o abrigo <span aria-hidden="true">↗</span></a>
+                    <% } %>
+                    <p class="detail-note">Telefone do abrigo: <a href="tel:<%= shelterPhone %>"><%= shelter.telefone %></a>. No WhatsApp, inicie a chamada após abrir a conversa.</p>
+                <% } %>
+                <% if (isAdopterAuthenticated) { %>
+                    <% if (adoptionEligibility && adoptionEligibility.allowed) { %>
+                        <section class="detail-description">
+                            <h2>Solicitar adoção</h2>
+                            <p>O abrigo analisará sua solicitação e poderá concluí-la ou cancelá-la.</p>
+                            <form action="/dogs/<%= dog._id %>/adoptions" method="post">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <label for="adoption-message">Mensagem para o abrigo (opcional)</label>
+                                <textarea class="form-control mb-3" id="adoption-message" name="observacoes" maxlength="255" rows="3"></textarea>
+                                <button class="btn btn-primary btn-wide" type="submit">Enviar solicitação de adoção</button>
+                            </form>
+                        </section>
+                    <% } %>
+                <% } else if (!isAuthenticated) { %>
+                    <a class="btn btn-primary btn-wide" href="/login">Entre para solicitar a adoção</a>
+                <% } %>
+            </div>
+        </div>
+        <section class="detail-bottom-cta"><span aria-hidden="true">♡</span><p>Conheça o cachorro e entre em contato com o abrigo responsável para saber mais sobre a adoção.</p><a href="/about#responsavel">Adoção responsável →</a></section>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>

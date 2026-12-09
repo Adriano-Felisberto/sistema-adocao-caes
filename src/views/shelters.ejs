@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Consulte os abrigos cadastrados no Adote um Amigo.">
+    <title>Abrigos cadastrados | Adote um Amigo</title>
+    <%- include('partials/styles') %>
+</head>
+<body>
+    <%- include('partials/header', { active: 'shelters' }) %>
+    <main>
+        <section class="page-hero page-hero-sand">
+            <div class="container page-hero-content">
+                <span class="eyebrow">Adoção responsável</span>
+                <h1>Conheça os abrigos cadastrados.</h1>
+                <p>Endereços, contatos e relações são apresentados conforme os dados existentes no cadastro.</p>
+            </div>
+            <span class="page-hero-doodle" aria-hidden="true">✳</span>
+        </section>
+        <section class="container section shelter-list-section">
+            <div class="section-heading">
+                <div><span class="eyebrow">Abrigos cadastrados</span><h2>Informações de cada <em>abrigo.</em></h2></div>
+                <a class="btn btn-outline-primary" href="/shelter/register">Cadastrar abrigo <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="shelter-grid row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                <% shelters.forEach((entry, index) => { const shelter = entry.shelter; %>
+                    <article class="shelter-card card">
+                        <div class="shelter-card-top shelter-tone-<%= index + 1 %>"><span class="shelter-symbol" aria-hidden="true"><%= index === 1 ? '✳' : '♡' %></span><span class="shelter-label">Abrigo cadastrado</span></div>
+                        <div class="shelter-card-content card-body">
+                            <h2><%= shelter.nome %></h2>
+                            <small class="text-muted d-block mb-2"><%= entry.source === 'integrated' ? 'Sincronizado entre MySQL e MongoDB' : entry.source === 'mysql-fallback' ? 'MySQL principal — MongoDB indisponível; usando fallback' : entry.source === 'mongo-fallback' ? 'MongoDB fallback — MySQL indisponível' : `Histórico somente em ${entry.source === 'mysql' ? 'MySQL' : 'MongoDB'}; sem pareamento` %></small>
+                            <p class="dog-location"><span aria-hidden="true">⌖</span> <%= shelter.endereco %></p>
+                            <p><%= entry.availableDogCount %> cachorros disponíveis no cadastro.</p>
+                            <% const shelterPhone = typeof shelter.telefone === 'string' ? shelter.telefone.replace(/[^\d+]/g, '') : ''; %>
+                            <% const shelterPhoneDigits = shelterPhone.replace(/\D/g, ''); %>
+                            <% if (shelterPhoneDigits.length >= 8 && shelterPhoneDigits.length <= 15) { %>
+                                <p><a href="tel:<%= shelterPhone %>"><%= shelter.telefone %></a></p>
+                                <% if (entry.whatsappPhone) { %><a class="btn btn-outline-primary" href="https://wa.me/<%= entry.whatsappPhone %>" target="_blank" rel="noopener noreferrer">Abrir WhatsApp para ligar</a><% } %>
+                            <% } %>
+                            <% if (shelter._id) { %><a class="card-link" href="/shelters/<%= shelter._id %>">Ver dados do abrigo <span aria-hidden="true">→</span></a><% } else { %><p class="text-muted mb-0">Este registro histórico precisa ser pareado para ter uma página de detalhes.</p><% } %>
+                        </div>
+                    </article>
+                <% }) %>
+            </div>
+            <% if (!shelters.length) { %><div class="empty-state"><h2>Nenhum abrigo cadastrado</h2><p>Não há registros na coleção de abrigos.</p></div><% } %>
+        </section>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>

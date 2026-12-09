@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cadastre seu abrigo no Adote um Amigo.">
+    <title>Cadastrar abrigo | Adote um Amigo</title>
+    <%- include('partials/styles') %>
+</head>
+<body>
+    <%- include('partials/header', { active: 'shelters' }) %>
+    <main class="container section">
+        <section class="form-card form-card-wide">
+            <div class="form-card-heading"><span class="eyebrow">Cadastro de abrigo</span><h1>Cadastre seu abrigo</h1><p>Novos abrigos são registrados nos dois bancos e recebem acesso ao painel.</p></div>
+            <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+            <p class="form-privacy">O acesso usa nome e telefone. Como o telefone também é exibido publicamente, esse método não comprova a identidade de quem entra.</p>
+            <form action="/shelter/register" method="post" class="mb-5">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div class="form-group"><label for="nome">Nome do abrigo <span>*</span></label><input class="form-control" type="text" id="nome" name="nome" value="<%= values.nome %>" maxlength="100" required></div>
+                <div class="form-group"><label for="endereco">Endereço <span>*</span></label><input class="form-control" type="text" id="endereco" name="endereco" value="<%= values.endereco %>" maxlength="200" required></div>
+                <div class="form-group"><label for="telefone">Telefone <span>*</span></label><input class="form-control" type="tel" id="telefone" name="telefone" value="<%= values.telefone %>" maxlength="25" autocomplete="tel" required></div>
+                <button type="submit" class="btn btn-primary">Cadastrar e acessar painel</button>
+            </form>
+            <p class="form-footer">O abrigo já tem cadastro? <a href="/login#shelter-login">Entrar como abrigo</a></p>
+            <h2>Abrigos cadastrados</h2>
+            <% if (shelters.length) { %>
+                <ul class="list-group">
+                    <% shelters.forEach((entry) => { const shelter = entry.shelter; %>
+                        <li class="list-group-item">
+                            <% if (shelter._id) { %><a href="/shelters/<%= shelter._id %>"><%= shelter.nome %></a><% } else { %><%= shelter.nome %><% } %>
+                            — <%= shelter.endereco %>
+                            <small class="text-muted d-block"><%= entry.source === 'integrated' ? 'Sincronizado entre MySQL e MongoDB' : `Histórico somente em ${entry.source === 'mysql' ? 'MySQL' : 'MongoDB'}; sem pareamento` %></small>
+                        </li>
+                    <% }) %>
+                </ul>
+            <% } else { %><p>Não há registros de abrigos.</p><% } %>
+        </section>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>

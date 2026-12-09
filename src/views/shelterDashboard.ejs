@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Painel do abrigo <%= shelter.nome %>.">
+    <title>Painel do abrigo | Adote um Amigo</title>
+    <%- include('partials/styles') %>
+</head>
+<body>
+    <%- include('partials/header', { active: 'shelters' }) %>
+    <main class="container section">
+        <div class="section-heading">
+            <div><span class="eyebrow">Painel de gerenciamento</span><h1><%= shelter.nome %></h1></div>
+            <a class="btn btn-outline-primary" href="/shelters/<%= shelter._id %>">Ver página pública</a>
+        </div>
+        <% if (flash) { %><div class="alert alert-<%= flash.type === 'success' ? 'success' : 'error' %>" role="status"><%= flash.message %></div><% } %>
+        <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+        <% if (success) { %><div class="alert alert-success" role="status"><%= success %></div><% } %>
+
+        <% if (!isLinked) { %>
+            <div class="alert alert-error" role="alert">Este abrigo é um registro histórico sem vínculo entre os bancos. O painel está em modo somente leitura até que os IDs sejam pareados manualmente.</div>
+        <% } else { %>
+            <section class="form-card form-card-wide mb-4">
+                <div class="form-card-heading"><span class="eyebrow">Perfil do abrigo</span><h2>Atualizar dados</h2></div>
+                <form action="/shelter/profile" method="post">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <div class="form-group"><label for="shelter-name">Nome <span>*</span></label><input class="form-control" id="shelter-name" name="nome" value="<%= shelter.nome %>" maxlength="100" required></div>
+                    <div class="form-group"><label for="shelter-address">Endereço <span>*</span></label><input class="form-control" id="shelter-address" name="endereco" value="<%= shelter.endereco %>" maxlength="200" required></div>
+                    <div class="form-group"><label for="shelter-phone">Telefone <span>*</span></label><input class="form-control" type="tel" id="shelter-phone" name="telefone" value="<%= shelter.telefone %>" maxlength="25" required></div>
+                    <button class="btn btn-primary" type="submit">Salvar dados</button>
+                </form>
+            </section>
+
+            <section class="form-card form-card-wide mb-4">
+                <div class="form-card-heading"><span class="eyebrow">Novo cachorro</span><h2>Adicionar ao catálogo</h2></div>
+                <form action="/shelter/dogs" method="post" enctype="multipart/form-data" class="row g-3">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <div class="col-md-6"><label class="form-label" for="dog-name">Nome <span>*</span></label><input class="form-control" id="dog-name" name="nome" maxlength="100" required></div>
+                    <div class="col-md-6"><label class="form-label" for="dog-breed">Raça <span>*</span></label><input class="form-control" id="dog-breed" name="raca" maxlength="100" required></div>
+                    <div class="col-md-4"><label class="form-label" for="dog-sex">Sexo <span>*</span></label><input class="form-control" id="dog-sex" name="sexo" maxlength="10" required></div>
+                    <div class="col-md-4"><label class="form-label" for="dog-size">Porte <span>*</span></label><input class="form-control" id="dog-size" name="porte" maxlength="20" required></div>
+                    <div class="col-md-4"><label class="form-label" for="dog-age">Idade <span>*</span></label><input class="form-control" type="number" id="dog-age" name="idade" min="0" step="1" required></div>
+                    <div class="col-md-4"><label class="form-label" for="dog-color">Cor <span>*</span></label><input class="form-control" id="dog-color" name="cor" maxlength="50" required></div>
+                    <div class="col-md-4"><label class="form-label" for="dog-status">Situação <span>*</span></label><select class="form-select" id="dog-status" name="situacao" required><option value="">Selecione</option><option value="Disponível">Disponível</option><option value="Disponível para adoção">Disponível para adoção</option><option value="Em processo de adoção">Em processo de adoção</option><option value="Adotado">Adotado</option><option value="bem">Bem (situação histórica)</option></select></div>
+                    <div class="col-md-4"><label class="form-label" for="dog-vaccinated">Vacinado <span>*</span></label><select class="form-select" id="dog-vaccinated" name="vacinado" required><option value="">Selecione</option><option value="true">Sim</option><option value="false">Não</option></select></div>
+                    <div class="col-12">
+                        <label class="form-label" for="dog-photos">Fotos do cachorro (opcional)</label>
+                        <input class="form-control" id="dog-photos" name="fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                        <small class="form-text">Selecione até 5 imagens JPEG, PNG ou WebP, com no máximo 5 MB cada.</small>
+                        <div class="dog-photo-preview" id="dog-photo-preview" aria-live="polite"></div>
+                    </div>
+                    <div class="col-12"><button class="btn btn-primary" type="submit">Adicionar cachorro</button></div>
+                </form>
+            </section>
+        <% } %>
+
+        <section class="section">
+            <div class="section-heading"><div><span class="eyebrow">Pedidos de adoção</span><h2>Solicitações recebidas</h2></div></div>
+            <% if (adoptionApplications.length) { %>
+                <div class="row g-3">
+                    <% adoptionApplications.forEach((entry) => { const { adoption, dog, adopter } = entry; %>
+                        <article class="col-12 col-xl-6">
+                            <div class="card h-100"><div class="card-body">
+                                <h3 class="card-title"><%= dog ? dog.nome : 'Cachorro sem registro relacionado' %></h3>
+                                <p><strong>Status:</strong> <%= adoption.status || 'Não cadastrado' %></p>
+                                <p><strong><%= adoption.status === 'Em análise' ? 'Solicitada em:' : 'Data registrada:' %></strong>
+                                    <% if (adoption.data_adocao instanceof Date && !Number.isNaN(adoption.data_adocao.getTime())) { %>
+                                        <time datetime="<%= adoption.data_adocao.toISOString() %>"><%= adoption.data_adocao.toISOString() %></time>
+                                    <% } else { %>Não cadastrada<% } %>
+                                </p>
+                                <% if (adopter) { %>
+                                    <p><strong>Adotante:</strong> <%= adopter.nome %></p>
+                                    <% if (adopter.telefone) { %><p><strong>Telefone:</strong> <a href="tel:<%= adopter.telefone.replace(/[^\d+]/g, '') %>"><%= adopter.telefone %></a></p><% } %>
+                                    <% if (adopter.email) { %><p><strong>E-mail:</strong> <a href="mailto:<%= adopter.email %>"><%= adopter.email %></a></p><% } %>
+                                <% } else { %><p>Perfil do adotante indisponível.</p><% } %>
+                                <% if (typeof adoption.observacoes === 'string' && adoption.observacoes) { %><p><strong>Mensagem:</strong> <%= adoption.observacoes %></p><% } %>
+                                <% if (entry.canComplete) { %>
+                                    <form action="/shelter/adoptions/<%= adoption._id %>/status" method="post" class="d-inline">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                        <input type="hidden" name="status" value="Concluída">
+                                        <button class="btn btn-primary" type="submit">Concluir adoção</button>
+                                    </form>
+                                <% } %>
+                                <% if (entry.canCancel) { %>
+                                    <form action="/shelter/adoptions/<%= adoption._id %>/status" method="post" class="d-inline">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                        <input type="hidden" name="status" value="Cancelada">
+                                        <button class="btn btn-outline-danger" type="submit"><%= adoption.status === 'Concluída' ? 'Cancelar adoção' : 'Cancelar solicitação' %></button>
+                                    </form>
+                                <% } else if (adoption.status === 'Em análise') { %>
+                                    <p class="text-muted mb-0">Registro histórico sem vínculo entre os bancos; somente leitura.</p>
+                                <% } %>
+                            </div></div>
+                        </article>
+                    <% }) %>
+                </div>
+            <% } else { %>
+                <div class="empty-state"><h3>Nenhuma solicitação recebida</h3><p>As solicitações para os cachorros deste abrigo aparecerão aqui.</p></div>
+            <% } %>
+        </section>
+
+        <section class="section">
+            <div class="section-heading"><div><span class="eyebrow">Registros relacionados</span><h2>Cachorros do abrigo</h2></div></div>
+            <% if (dogs.length) { %>
+                <div class="row g-3">
+                    <% dogs.forEach((dog) => { %>
+                        <article class="col-12 col-xl-6">
+                            <div class="card h-100"><div class="card-body">
+                                <h3 class="card-title"><%= dog.nome %></h3>
+                                <% if (isLinked) { %>
+                                    <% if (Array.isArray(dog.fotos) && dog.fotos.length) { %>
+                                        <div class="dog-photo-thumbnails mb-3">
+                                            <% dog.fotos.forEach((photo, index) => { %><img src="<%= photo %>" alt="Foto <%= index + 1 %> de <%= dog.nome %>" loading="lazy"><% }) %>
+                                        </div>
+                                    <% } %>
+                                    <form action="/shelter/dogs/<%= dog._id %>/update" method="post" class="row g-2">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                        <div class="col-md-6"><label class="form-label" for="name-<%= dog._id %>">Nome</label><input class="form-control" id="name-<%= dog._id %>" name="nome" value="<%= dog.nome %>" maxlength="100" required></div>
+                                        <div class="col-md-6"><label class="form-label" for="breed-<%= dog._id %>">Raça</label><input class="form-control" id="breed-<%= dog._id %>" name="raca" value="<%= dog.raca %>" maxlength="100" required></div>
+                                        <div class="col-md-4"><label class="form-label" for="sex-<%= dog._id %>">Sexo</label><input class="form-control" id="sex-<%= dog._id %>" name="sexo" value="<%= dog.sexo %>" maxlength="10" required></div>
+                                        <div class="col-md-4"><label class="form-label" for="size-<%= dog._id %>">Porte</label><input class="form-control" id="size-<%= dog._id %>" name="porte" value="<%= dog.porte %>" maxlength="20" required></div>
+                                        <div class="col-md-4"><label class="form-label" for="age-<%= dog._id %>">Idade</label><input class="form-control" type="number" id="age-<%= dog._id %>" name="idade" value="<%= dog.idade %>" min="0" step="1" required></div>
+                                        <div class="col-md-4"><label class="form-label" for="color-<%= dog._id %>">Cor</label><input class="form-control" id="color-<%= dog._id %>" name="cor" value="<%= dog.cor %>" maxlength="50" required></div>
+                                        <div class="col-md-4"><label class="form-label" for="status-<%= dog._id %>">Situação</label><select class="form-select" id="status-<%= dog._id %>" name="situacao" required>
+                                            <% const dogSituations = ['Disponível', 'Disponível para adoção', 'Em processo de adoção', 'Adotado', 'bem']; %>
+                                            <% if (!dogSituations.includes(dog.situacao)) { %><option value="<%= dog.situacao %>" selected><%= dog.situacao %> (histórico)</option><% } %>
+                                            <option value="Disponível" <%= dog.situacao === 'Disponível' ? 'selected' : '' %>>Disponível</option>
+                                            <option value="Disponível para adoção" <%= dog.situacao === 'Disponível para adoção' ? 'selected' : '' %>>Disponível para adoção</option>
+                                            <option value="Em processo de adoção" <%= dog.situacao === 'Em processo de adoção' ? 'selected' : '' %>>Em processo de adoção</option>
+                                            <option value="Adotado" <%= dog.situacao === 'Adotado' ? 'selected' : '' %>>Adotado</option>
+                                            <option value="bem" <%= dog.situacao === 'bem' ? 'selected' : '' %>>Bem (situação histórica)</option>
+                                        </select></div>
+                                        <div class="col-md-4"><label class="form-label" for="vaccinated-<%= dog._id %>">Vacinado</label><select class="form-select" id="vaccinated-<%= dog._id %>" name="vacinado" required><option value="true" <%= dog.vacinado === true ? 'selected' : '' %>>Sim</option><option value="false" <%= dog.vacinado === false ? 'selected' : '' %>>Não</option></select></div>
+                                        <div class="col-12"><button class="btn btn-outline-primary" type="submit">Salvar alterações</button></div>
+                                    </form>
+                                    <form action="/shelter/dogs/<%= dog._id %>/delete" method="post" class="mt-2">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                        <button class="btn btn-outline-danger" type="submit">Remover cachorro</button>
+                                    </form>
+                                <% } else { %>
+                                    <p><%= dog.raca %> · <%= dog.porte %> · <%= dog.situacao %></p>
+                                <% } %>
+                            </div></div>
+                        </article>
+                    <% }) %>
+                </div>
+            <% } else { %>
+                <div class="empty-state"><h3>Nenhum cachorro cadastrado por este abrigo</h3></div>
+            <% } %>
+        </section>
+    </main>
+    <%- include('partials/footer') %>
+    <script src="/js/dog-photo-upload.js" defer></script>
+</body>
+</html>

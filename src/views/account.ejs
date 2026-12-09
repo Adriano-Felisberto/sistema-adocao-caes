@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sua conta e adoções vinculadas no Adote um Amigo.">
+    <title>Minha conta | Adote um Amigo</title>
+    <%- include('partials/styles') %>
+</head>
+<body>
+    <%- include('partials/header', { active: '' }) %>
+    <main class="container section">
+        <% if (flash) { %><div class="alert alert-<%= flash.type === 'success' ? 'success' : 'error' %>" role="status"><%= flash.message %></div><% } %>
+        <section class="form-card form-card-wide">
+            <div class="form-card-heading">
+                <span class="eyebrow">Perfil de adotante</span>
+                <h1><%= adopter.nome %></h1>
+                <p>O perfil é consultado no MongoDB; novos cadastros também são gravados no MySQL.</p>
+            </div>
+            <dl class="row">
+                <div class="col-md-6"><dt>CPF</dt><dd><%= adopter.cpf || 'Não cadastrado' %></dd></div>
+                <div class="col-md-6"><dt>Telefone</dt><dd><%= adopter.telefone || 'Não cadastrado' %></dd></div>
+                <div class="col-12"><dt>Endereço</dt><dd><%= adopter.endereco || 'Não cadastrado' %></dd></div>
+            </dl>
+        </section>
+
+        <section class="section">
+            <div class="section-heading">
+                <div><span class="eyebrow">Solicitações e histórico</span><h2>Minhas adoções</h2></div>
+                <a class="btn btn-outline-primary" href="/dogs">Consultar cachorros</a>
+            </div>
+            <% if (adoptions.length) { %>
+                <div class="row g-3">
+                    <% adoptions.forEach((entry) => { const { adoption, dog, shelter } = entry; %>
+                        <article class="col-12 col-lg-6">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <% if (dog) { %>
+                                        <h3 class="card-title"><%= dog.nome %></h3>
+                                        <p><%= dog.porte %> · <%= dog.sexo %> · <%= dog.raca %></p>
+                                    <% } else { %>
+                                        <h3 class="card-title">Cachorro sem registro relacionado</h3>
+                                    <% } %>
+                                    <p><strong>Status:</strong> <%= typeof adoption.status === 'string' ? adoption.status : 'Não cadastrado' %></p>
+                                    <p><strong><%= adoption.status === 'Em análise' ? 'Solicitada em:' : 'Data registrada:' %></strong>
+                                        <% if (adoption.data_adocao instanceof Date && !Number.isNaN(adoption.data_adocao.getTime())) { %>
+                                            <time datetime="<%= adoption.data_adocao.toISOString() %>"><%= adoption.data_adocao.toISOString() %></time>
+                                        <% } else { %>Não cadastrada<% } %>
+                                    </p>
+                                    <% if (shelter) { %>
+                                        <p><strong>Abrigo:</strong> <a href="/shelters/<%= shelter._id %>"><%= shelter.nome %></a></p>
+                                        <% const shelterPhone = typeof shelter.telefone === 'string' ? shelter.telefone.replace(/[^\d+]/g, '') : ''; %>
+                                        <% const shelterPhoneDigits = shelterPhone.replace(/\D/g, ''); %>
+                                        <% if (shelterPhoneDigits.length >= 8 && shelterPhoneDigits.length <= 15) { %>
+                                            <% if (entry.shelterWhatsApp) { %>
+                                                <a class="btn btn-outline-primary mb-3" href="https://wa.me/<%= entry.shelterWhatsApp %>" target="_blank" rel="noopener noreferrer">Abrir WhatsApp para ligar</a>
+                                            <% } else { %>
+                                                <a class="btn btn-outline-primary mb-3" href="tel:<%= shelterPhone %>">Ligar para o abrigo</a>
+                                            <% } %>
+                                            <p class="text-muted">Telefone: <a href="tel:<%= shelterPhone %>"><%= shelter.telefone %></a></p>
+                                        <% } %>
+                                    <% } %>
+                                    <% if (typeof adoption.observacoes === 'string' && adoption.observacoes) { %><p><strong>Observações:</strong> <%= adoption.observacoes %></p><% } %>
+                                    <% if (entry.canCancel) { %>
+                                        <form action="/account/adoptions/<%= adoption._id %>/cancel" method="post">
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                            <button class="btn btn-outline-danger" type="submit">Cancelar solicitação</button>
+                                        </form>
+                                    <% } else if (adoption.status === 'Em análise') { %>
+                                        <p class="text-muted mb-0">Esta solicitação é somente leitura porque não está sincronizada nos dois bancos.</p>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </article>
+                    <% }) %>
+                </div>
+            <% } else { %>
+                <div class="empty-state"><h2>Nenhuma solicitação ou adoção vinculada</h2><p>Quando você solicitar um cachorro, o status poderá ser acompanhado nesta página.</p></div>
+            <% } %>
+        </section>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>

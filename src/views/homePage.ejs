@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Conheça os cachorros registrados para adoção responsável.">
+    <title>Adote um Amigo | Um encontro para a vida toda</title>
+    <%- include('partials/styles') %>
+</head>
+<body>
+    <%- include('partials/header', { active: 'home' }) %>
+    <main>
+        <section class="hero">
+            <div class="hero-image" aria-hidden="true"><span>♡</span></div>
+            <div class="container hero-content">
+                <div class="hero-copy">
+                    <span class="eyebrow"><span class="eyebrow-dot"></span> Um novo começo espera por vocês</span>
+                    <h1>O amor da sua vida pode ter <em>quatro patas.</em></h1>
+                    <p>Conheça os cachorros cadastrados e converse com o abrigo responsável sobre uma adoção consciente.</p>
+                    <div class="hero-actions">
+                        <a class="btn btn-primary" href="/dogs">Conheça os cachorros <span aria-hidden="true">→</span></a>
+                        <a class="text-link" href="/about">Como funciona <span aria-hidden="true">↗</span></a>
+                    </div>
+                    <div class="hero-trust"><span class="trust-avatars" aria-hidden="true">♡</span> Adoção consciente, feita com carinho</div>
+                </div>
+            </div>
+            <div class="hero-sticker" aria-hidden="true"><span>adoção<br>com cuidado</span><b>♡</b></div>
+        </section>
+
+        <section class="quick-facts" aria-label="Sobre a plataforma">
+            <div class="container facts-inner">
+                <div><strong>Um encontro</strong><span>pode mudar tudo</span></div>
+                <span class="fact-divider" aria-hidden="true"></span>
+                <div><strong>Histórias reais</strong><span>de cães e famílias</span></div>
+                <span class="fact-divider" aria-hidden="true"></span>
+                <div><strong>Escolhas conscientes</strong><span>com apoio dos abrigos</span></div>
+            </div>
+        </section>
+
+        <section class="section section-pets py-5">
+            <div class="container">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">Cachorros cadastrados</span>
+                        <h2>Conheça os <em>cachorros</em></h2>
+                        <p>Esta vitrine reúne os registros disponíveis nos dois bancos de dados.</p>
+                    </div>
+                    <a class="text-link desktop-link" href="/dogs">Ver todos os cachorros <span aria-hidden="true">→</span></a>
+                </div>
+                <% if (dogs.length) { %>
+                    <div class="dogs-grid">
+                    <% dogs.forEach((entry) => { const dog = entry.dog; const hasDetails = Boolean(dog._id); %>
+                        <article class="dog-card card h-100">
+                            <% if (hasDetails) { %>
+                                <a class="dog-photo <%= Array.isArray(dog.fotos) && dog.fotos.length ? 'dog-photo-with-images' : 'dog-photo-placeholder' %> card-img-top" href="/dogs/<%= dog._id %>" aria-label="Ver detalhes de <%= dog.nome %>">
+                            <% } else { %>
+                                <div class="dog-photo <%= Array.isArray(dog.fotos) && dog.fotos.length ? 'dog-photo-with-images' : 'dog-photo-placeholder' %> card-img-top">
+                            <% } %>
+                                <% if (Array.isArray(dog.fotos) && dog.fotos.length) { %>
+                                    <img src="<%= dog.fotos[0] %>" alt="Foto de <%= dog.nome %>" loading="lazy">
+                                    <% if (dog.fotos.length > 1) { %><span class="photo-count">+<%= dog.fotos.length - 1 %> fotos</span><% } %>
+                                <% } else { %><span>Foto não cadastrada</span><% } %>
+                                <span class="photo-badge"><%= dog.situacao %></span>
+                                <% if (hasDetails) { %><span class="favorite-mark" aria-hidden="true">♡</span><% } %>
+                            <% if (hasDetails) { %></a><% } else { %></div><% } %>
+                            <div class="dog-card-content card-body">
+                                <div class="dog-title-row"><h3><%= dog.nome %></h3><span class="dog-age">Idade: <%= dog.idade %></span></div>
+                                <small class="text-muted d-block mb-2"><%= entry.source === 'integrated' ? 'Sincronizado entre MySQL e MongoDB' : `Histórico somente em ${entry.source === 'mysql' ? 'MySQL' : 'MongoDB'}; sem pareamento` %></small>
+                                <% if (entry.shelter) { %><p class="dog-location">Abrigo: <% if (entry.shelter._id) { %><a href="/shelters/<%= entry.shelter._id %>"><%= entry.shelter.nome %></a><% } else { %><%= entry.shelter.nome %><% } %></p><% } %>
+                                <div class="dog-tags"><span><%= dog.porte %></span><span><%= dog.sexo %></span></div>
+                                <% if (hasDetails) { %><a class="card-link" href="/dogs/<%= dog._id %>">Ver dados cadastrados <span aria-hidden="true">→</span></a><% } else if (Number.isSafeInteger(dog.id_cachorro)) { %><a class="card-link" href="/dogs/mysql/<%= dog.id_cachorro %>">Ver dados cadastrados <span aria-hidden="true">→</span></a><% } else { %><p class="text-muted mb-0">Registro histórico sem identificador consultável.</p><% } %>
+                            </div>
+                        </article>
+                    <% }) %>
+                    </div>
+                <% } else { %>
+                    <div class="empty-state"><span aria-hidden="true">♡</span><h3>Nenhum cachorro marcado como disponível</h3><p>Não há registros com situação disponível para adoção no cadastro atual.</p></div>
+                <% } %>
+                <a class="btn btn-outline-primary mobile-link" href="/dogs">Ver todos os cachorros <span aria-hidden="true">→</span></a>
+            </div>
+        </section>
+
+        <section class="section how-section py-5">
+            <div class="container">
+                <div class="section-heading centered">
+                    <span class="eyebrow">Um caminho cheio de carinho</span>
+                    <h2>Adotar é mais simples <em>do que parece</em></h2>
+                    <p>O começo de uma amizade para a vida toda acontece em alguns passos.</p>
+                </div>
+                <div class="steps-grid row g-3">
+                    <article class="step-card card col-md"><div class="card-body"><span class="step-number">01</span><span class="step-icon" aria-hidden="true">⌕</span><h3>Encontre seu par</h3><p>Conheça os cães e descubra quem combina com a sua rotina e seu coração.</p></div></article>
+                    <article class="step-card card col-md"><div class="card-body"><span class="step-number">02</span><span class="step-icon" aria-hidden="true">♡</span><h3>Converse com o abrigo</h3><p>Tire dúvidas, conte sobre você e conheça melhor a história do seu futuro amigo.</p></div></article>
+                    <article class="step-card card col-md"><div class="card-body"><span class="step-number">03</span><span class="step-icon" aria-hidden="true">⌂</span><h3>Prepare o novo lar</h3><p>Com tudo pronto e muito amor, é hora de começar uma vida juntinhos.</p></div></article>
+                </div>
+            </div>
+        </section>
+
+        <section class="responsible-band" id="responsavel">
+            <div class="container responsible-inner">
+                <div class="responsible-art" aria-hidden="true"><span>♡</span></div>
+                <div class="responsible-copy">
+                    <span class="eyebrow">Amor também é responsabilidade</span>
+                    <h2>Uma amizade linda começa com uma <em>escolha consciente.</em></h2>
+                    <p>Adotar é assumir um compromisso com saúde, segurança e bem-estar por toda a vida do animal. Os abrigos parceiros ajudam você a dar esse passo com confiança.</p>
+                    <a class="btn btn-light" href="/about#responsavel">Saiba mais sobre adoção responsável <span aria-hidden="true">→</span></a>
+                </div>
+            </div>
+        </section>
+
+        <section class="join-cta">
+            <div class="container join-inner">
+                <div><span class="eyebrow">Rede de cuidado</span><h2>Conheça os abrigos cadastrados.</h2><p>Consulte os dados de contato e localização disponíveis no banco.</p></div>
+                <a class="btn btn-primary" href="/shelters">Ver abrigos <span aria-hidden="true">→</span></a>
+            </div>
+        </section>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>

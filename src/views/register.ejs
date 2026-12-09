@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Crie seu perfil de adotante no Adote um Amigo.">
+    <title>Criar perfil de adotante | Adote um Amigo</title>
+    <%- include('partials/styles') %>
+</head>
+<body>
+    <%- include('partials/header', { active: '' }) %>
+    <main class="auth-page">
+        <div class="container auth-layout">
+            <div class="auth-visual auth-visual-register">
+                <span class="eyebrow">Uma vida mais feliz, lado a lado</span>
+                <h1>Crie seu perfil de adotante.</h1>
+                <p>Seu perfil será registrado no MySQL e no MongoDB.</p>
+                <span class="auth-paw" aria-hidden="true">✳</span>
+            </div>
+            <section class="form-card auth-card">
+                <div class="form-card-heading"><span class="eyebrow">Cadastro de adotante</span><h2>Vamos nos conhecer?</h2><p>Preencha seus dados para criar um perfil sincronizado.</p></div>
+                <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+                <p class="form-privacy">O login usa somente nome e CPF. Esses dados não substituem uma senha ou código de verificação.</p>
+                <form action="/register" method="post">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <div class="form-group"><label for="nome">Nome <span>*</span></label><input class="form-control" type="text" id="nome" name="nome" value="<%= values.nome %>" maxlength="100" autocomplete="name" required></div>
+                    <div class="form-group"><label for="cpf">CPF <span>*</span></label><input class="form-control" type="text" id="cpf" name="cpf" value="<%= values.cpf %>" inputmode="numeric" maxlength="14" autocomplete="off" required></div>
+                    <div class="form-group"><label for="endereco">Endereço <span>*</span></label><input class="form-control" type="text" id="endereco" name="endereco" value="<%= values.endereco %>" maxlength="200" autocomplete="street-address" required></div>
+                    <div class="form-group"><label for="telefone">Telefone de contato <span>*</span></label><input class="form-control" type="tel" id="telefone" name="telefone" value="<%= values.telefone %>" maxlength="20" autocomplete="tel" required></div>
+                    <label class="checkbox-row form-check"><input class="form-check-input" type="checkbox" name="acceptTerms" required><span>Confirmo que os dados são meus e autorizo a criação do perfil nos dois bancos.</span></label>
+                    <button type="submit" class="btn btn-primary btn-block">Criar meu perfil <span aria-hidden="true">→</span></button>
+                </form>
+                <p class="form-footer">Já tem perfil? <a href="/login">Entrar</a></p>
+            </section>
+        </div>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página não encontrada | Adote um Amigo</title>
+    <%- include('partials/styles') %>
+</head>
+<body>
+    <%- include('partials/header', { active: '' }) %>
+    <main class="container not-found">
+        <span aria-hidden="true">🐾</span>
+        <span class="eyebrow">Ops, esse caminho não tem patinhas</span>
+        <h1>Não encontramos essa página.</h1>
+        <p>Ela pode ter mudado de lugar. Consulte os registros disponíveis no catálogo.</p>
+        <a class="btn btn-primary" href="/dogs">Consultar cachorros <span aria-hidden="true">→</span></a>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>

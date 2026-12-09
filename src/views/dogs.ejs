@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Consulte os cachorros cadastrados e veja a situação atual de cada um.">
+    <title>Cachorros cadastrados | Adote um Amigo</title>
+    <%- include('partials/styles') %>
+</head>
+<body>
+    <%- include('partials/header', { active: 'dogs' }) %>
+    <main>
+        <section class="page-hero page-hero-green">
+            <div class="container page-hero-content">
+                <span class="eyebrow">Encontros especiais começam aqui</span>
+                <h1>Conheça os cachorros cadastrados.</h1>
+                <p>Consulte os registros e confira a situação atual de cada cachorro.</p>
+            </div>
+            <span class="page-hero-doodle" aria-hidden="true">♡</span>
+        </section>
+        <section class="container catalog-section">
+            <form class="filter-panel" action="/dogs" method="get">
+                <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+                <div class="filter-search">
+                    <label class="sr-only" for="search">Pesquise pelo nome</label>
+                    <span aria-hidden="true">⌕</span>
+                    <input class="form-control" type="search" id="search" name="search" placeholder="Qual nome está no seu coração?" value="<%= filters.search %>">
+                </div>
+                <div class="filter-fields">
+                    <label>Idade cadastrada
+                        <select class="form-select" name="age">
+                            <option value="">Todas</option>
+                            <% ages.forEach((age) => { %>
+                                <option value="<%= age %>" <%= filters.age === String(age) ? 'selected' : '' %>><%= age %></option>
+                            <% }) %>
+                        </select>
+                    </label>
+                    <label>Porte
+                        <select class="form-select" name="size">
+                            <option value="">Todos</option>
+                            <% sizes.forEach((size) => { %>
+                                <option value="<%= size %>" <%= filters.size === size ? 'selected' : '' %>><%= size %></option>
+                            <% }) %>
+                        </select>
+                    </label>
+                    <label>Sexo
+                        <select class="form-select" name="sex">
+                            <option value="">Todos</option>
+                            <% sexes.forEach((sex) => { %>
+                                <option value="<%= sex %>" <%= filters.sex === sex ? 'selected' : '' %>><%= sex %></option>
+                            <% }) %>
+                        </select>
+                    </label>
+                    <label>Situação
+                        <select class="form-select" name="situation">
+                            <option value="">Todas</option>
+                            <% situations.forEach((situation) => { %>
+                                <option value="<%= situation %>" <%= filters.situation === situation ? 'selected' : '' %>><%= situation %></option>
+                            <% }) %>
+                        </select>
+                    </label>
+                    <label>Abrigo
+                        <select class="form-select" name="shelter">
+                            <option value="">Todos</option>
+                            <% shelters.forEach((entry) => { %>
+                                <option value="<%= entry.filterValue %>" <%= filters.shelter === entry.filterValue ? 'selected' : '' %>><%= entry.shelter.nome %><%= entry.source === 'mysql' ? ' — MySQL histórico' : entry.source === 'mongo' ? ' — MongoDB histórico' : entry.source === 'mysql-fallback' ? ' — MySQL (MongoDB indisponível)' : entry.source === 'mongo-fallback' ? ' — MongoDB (MySQL indisponível)' : '' %></option>
+                            <% }) %>
+                        </select>
+                    </label>
+                    <button class="btn btn-primary filter-button" type="submit">Encontrar <span aria-hidden="true">→</span></button>
+                </div>
+            </form>
+
+            <div class="catalog-heading">
+            <div><span class="eyebrow">Cachorros vinculados nos bancos</span><h2><%= dogs.length %> <%= dogs.length === 1 ? 'cachorro' : 'cachorros' %></h2></div>
+                <% if (filters.search || filters.age || filters.size || filters.sex || filters.situation || filters.shelter) { %>
+                    <a class="text-link" href="/dogs">Limpar filtros <span aria-hidden="true">×</span></a>
+                <% } %>
+            </div>
+
+            <% if (dogs.length) { %>
+                <div class="dogs-grid">
+                    <% dogs.forEach((entry) => { const dog = entry.dog; const hasDetails = Boolean(dog._id); %>
+                        <article class="dog-card card h-100">
+                            <% if (hasDetails) { %>
+                                <a class="dog-photo <%= Array.isArray(dog.fotos) && dog.fotos.length ? 'dog-photo-with-images' : 'dog-photo-placeholder' %> card-img-top" href="/dogs/<%= dog._id %>" aria-label="Ver detalhes de <%= dog.nome %>">
+                            <% } else { %>
+                                <div class="dog-photo <%= Array.isArray(dog.fotos) && dog.fotos.length ? 'dog-photo-with-images' : 'dog-photo-placeholder' %> card-img-top">
+                            <% } %>
+                                <% if (Array.isArray(dog.fotos) && dog.fotos.length) { %>
+                                    <img src="<%= dog.fotos[0] %>" alt="Foto de <%= dog.nome %>" loading="lazy">
+                                    <% if (dog.fotos.length > 1) { %><span class="photo-count">+<%= dog.fotos.length - 1 %> fotos</span><% } %>
+                                <% } else { %><span>Foto não cadastrada</span><% } %>
+                                <span class="photo-badge"><%= dog.situacao %></span>
+                                <% if (hasDetails) { %><span class="favorite-mark" aria-hidden="true">♡</span><% } %>
+                            <% if (hasDetails) { %></a><% } else { %></div><% } %>
+                            <div class="dog-card-content card-body">
+                                <div class="dog-title-row"><h3><%= dog.nome %></h3><span class="dog-age">Idade: <%= dog.idade %></span></div>
+                                <small class="text-muted d-block mb-2"><%= entry.source === 'integrated' ? 'Sincronizado entre MySQL e MongoDB' : entry.source === 'mysql-fallback' ? 'MySQL principal — MongoDB indisponível; usando fallback' : entry.source === 'mongo-fallback' ? 'MongoDB fallback — MySQL indisponível' : `Histórico somente em ${entry.source === 'mysql' ? 'MySQL' : 'MongoDB'}; sem pareamento` %></small>
+                                <% if (entry.shelter) { %><p class="dog-location">Abrigo: <% if (entry.shelter._id) { %><a href="/shelters/<%= entry.shelter._id %>"><%= entry.shelter.nome %></a><% } else { %><%= entry.shelter.nome %><% } %></p><% } %>
+                                <div class="dog-tags"><span><%= dog.porte %></span><span><%= dog.sexo %></span></div>
+                                <p class="dog-location">Raça: <%= dog.raca %> · Cor: <%= dog.cor %></p>
+                                <% if (hasDetails) { %><a class="card-link" href="/dogs/<%= dog._id %>">Ver dados cadastrados <span aria-hidden="true">→</span></a><% } else if (Number.isSafeInteger(dog.id_cachorro)) { %><a class="card-link" href="/dogs/mysql/<%= dog.id_cachorro %>">Ver dados cadastrados <span aria-hidden="true">→</span></a><% } else { %><p class="text-muted mb-0">Registro histórico sem identificador consultável.</p><% } %>
+                            </div>
+                        </article>
+                    <% }) %>
+                </div>
+            <% } else { %>
+                <div class="empty-state"><span aria-hidden="true">♡</span><h2><%= filters.search || filters.age || filters.size || filters.sex || filters.situation || filters.shelter ? 'Nenhum resultado para estes filtros' : 'Nenhum cachorro disponível para consulta' %></h2><p><%= filters.search || filters.age || filters.size || filters.sex || filters.situation || filters.shelter ? 'Tente remover algum filtro.' : 'Os cachorros precisam estar vinculados a um abrigo e cadastrados nos dois bancos para aparecer aqui.' %></p><a class="btn btn-outline-primary" href="/dogs">Limpar filtros</a></div>
+            <% } %>
+        </section>
+    </main>
+    <%- include('partials/footer') %>
+</body>
+</html>
